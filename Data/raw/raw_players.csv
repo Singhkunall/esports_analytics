@@ -1,0 +1,53 @@
+player_id,team_id,nickname,real_name,role,country,join_date,created_at
+1,1,TenZ,Tyson Ngo,Duelist,Canada,2021-03-11,2026-07-29 19:56:48
+2,1,Zellsis,Jordan Montemurro,Initiator,USA,2023-10-25,2026-07-29 19:56:48
+3,1,zekken,Zachary Patrone,Duelist,USA,2022-10-05,2026-07-29 19:56:48
+4,1,johnqt,Mohamed Amine Ouarid,Controller,Morocco,2023-09-12,2026-07-29 19:56:48
+5,1,SACY,Gustavo Rossi,Initiator,Brazil,2022-10-15,2026-07-29 19:56:48
+6,2,Boaster,Jake Howlett,Controller,United Kingdom,2021-02-03,2026-07-29 19:56:48
+7,2,Derke,Nikita Sirmitev,Duelist,Finland,2021-04-08,2026-07-29 19:56:48
+8,2,Alfajer,Emir Ali Beder,Sentinel,Turkey,2022-05-09,2026-07-29 19:56:48
+9,2,Chronicle,Timofey Khromov,Initiator,Russia,2022-11-10,2026-07-29 19:56:48
+10,2,Leo,Leo Jannesson,Initiator,Sweden,2022-10-20,2026-07-29 19:56:48
+11,3,f0rsakeN,Jason Susanto,Flex,Indonesia,2021-02-08,2026-07-29 19:56:48
+12,3,something,Ilya Petrov,Duelist,Russia,2023-03-22,2026-07-29 19:56:48
+13,3,mindfreak,Aaron Leonhart,Controller,Indonesia,2021-02-08,2026-07-29 19:56:48
+14,3,d4v41,Khalish Rusyaidee,Initiator,Malaysia,2021-02-08,2026-07-29 19:56:48
+15,3,Jinggg,Wang Jing Jie,Duelist,Singapore,2021-09-28,2026-07-29 19:56:48
+16,4,Jamppi,Elias Olkkonen,Initiator,Finland,2021-02-25,2026-07-29 19:56:48
+17,4,nAts,Ayaz Akhmetshin,Sentinel,Russia,2022-11-11,2026-07-29 19:56:48
+18,4,katsumi,Shermy Corpuz,Controller,USA,2023-11-01,2026-07-29 19:56:48
+19,4,Keiko,Georgio Sanassy,Duelist,United Kingdom,2023-12-05,2026-07-29 19:56:48
+20,4,Enzo,Enzo Mestari,Controller,France,2023-11-15,2026-07-29 19:56:48
+21,5,xeppaa,Erick Bach,Initiator,USA,2021-04-19,2026-07-29 19:56:48
+22,5,OXY,Francis Hoang,Duelist,USA,2023-10-02,2026-07-29 19:56:48
+23,5,runi,Dylan Cade,Controller,USA,2023-03-20,2026-07-29 19:56:48
+24,5,vanity,Anthony Malaspina,Controller,USA,2023-09-15,2026-07-29 19:56:48
+25,5,moose,Kaleb Jayne,Sentinel,Canada,2024-01-10,2026-07-29 19:56:48
+26,6,stax,Kim Gu-taek,Initiator,South Korea,2022-01-07,2026-07-29 19:56:48
+27,6,BuZz,Yu Byung-chul,Duelist,South Korea,2022-01-07,2026-07-29 19:56:48
+28,6,Maako,Kim Myeong-kwan,Controller,South Korea,2022-01-07,2026-07-29 19:56:48
+29,6,Foxy9,Jung Jae-sung,Duelist,South Korea,2022-10-18,2026-07-29 19:56:48
+30,6,Flashback,Cho Min-hyuk,Sentinel,South Korea,2023-12-12,2026-07-29 19:56:48
+31,7,Less,Felipe Basso,Sentinel,Brazil,2022-02-03,2026-07-29 19:56:48
+32,7,Saadhak,Matias Delipetro,Initiator,Argentina,2022-02-03,2026-07-29 19:56:48
+33,7,cauanzin,Cauan Pereira,Initiator,Brazil,2022-11-10,2026-07-29 19:56:48
+34,7,tuyz,Arthur Andrade,Controller,Brazil,2022-11-10,2026-07-29 19:56:48
+35,7,qck,Gabriel Lima,Duelist,Brazil,2023-11-04,2026-07-29 19:56:48
+36,8,ANGE1,Kyrylo Karasiow,Controller,Ukraine,2022-11-08,2026-07-29 19:56:48
+37,8,Shao,Andrey Kiprsky,Initiator,Russia,2022-11-08,2026-07-29 19:56:48
+38,8,Zyppan,Pontus Eek,Flex,Sweden,2022-11-08,2026-07-29 19:56:48
+39,8,SUYGETSU,Dmitry Ilyushin,Sentinel,Russia,2022-11-08,2026-07-29 19:56:48
+40,8,Ardiis,Ardis Svarenieks,Duelist,Latvia,2023-10-12,2026-07-29 19:56:48
+41,9,Sayaplayer,Ha Jung-woo,Duelist,South Korea,2022-10-22,2026-07-29 19:56:48
+42,9,xeta,Son Seon-ho,Initiator,South Korea,2022-05-18,2026-07-29 19:56:48
+43,9,carpe,Lee Jae-hyeok,Initiator,South Korea,2022-10-12,2026-07-29 19:56:48
+44,9,Rossy,Daniel Abedroval,Controller,USA,2023-11-20,2026-07-29 19:56:48
+45,9,iZu,Ham Woo-ju,Duelist,South Korea,2023-09-15,2026-07-29 19:56:48
+46,10,valyn,Jacob Batio,Controller,USA,2023-09-22,2026-07-29 19:56:48
+47,10,trent,Trent Cairns,Initiator,USA,2023-09-22,2026-07-29 19:56:48
+48,10,jonahp,Jonah Pulice,Flex,Canada,2023-09-22,2026-07-29 19:56:48
+49,10,leaf,Nathan Orf,Duelist,USA,2023-10-25,2026-07-29 19:56:48
+50,10,icy,Jacob Lange,Duelist,USA,2024-03-01,2026-07-29 19:56:48
+51,11,Klaus,Nicolas Ferrari,Initiator,Argentina,2021-01-12,2026-07-29 19:56:48
+52,12,Laz,Koji Ushida,Sentinel,Japan,2020-04-07,2026-07-29 19:56:48

@@ -1,0 +1,11 @@
+tournament_id,name,game_title,region,prize_pool,start_date,end_date,created_at
+1,Masters Kickoff Americas,Valorant,NA,250000.0,2025-01-15,2025-01-28,2026-07-29 19:56:48
+2,EMEA Champions Masters,Valorant,EU,300000.0,2025-02-01,2025-02-18,2026-07-29 19:56:48
+3,Pacific Showdown Tokyo,Valorant,APAC,200000.0,2025-02-20,2025-03-05,2026-07-29 19:56:48
+4,Global Champions Reykjavik,Valorant,GLOBAL,1000000.0,2025-03-15,2025-03-30,2026-07-29 19:56:48
+5,Americas Stage 1 League,Valorant,NA,150000.0,2025-04-05,2025-04-25,2026-07-29 19:56:48
+6,EMEA Stage 1 League,Valorant,EU,150000.0,2025-04-10,2025-04-30,2026-07-29 19:56:48
+7,APAC Stage 1 League,Valorant,APAC,150000.0,2025-05-01,2025-05-20,2026-07-29 19:56:48
+8,Mid-Season Invitational,Valorant,GLOBAL,500000.0,2025-06-01,2025-06-15,2026-07-29 19:56:48
+9,Americas Stage 2 League,Valorant,NA,175000.0,2025-07-01,2025-07-22,2026-07-29 19:56:48
+10,World Championship Los Angeles,Valorant,GLOBAL,1500000.0,2025-08-10,2025-08-31,2026-07-29 19:56:48

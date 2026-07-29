@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-sports Management System & Performance Analytics</title>
+    <!-- Google Fonts: Geist / Inter / JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">ES</div>
+                <div class="brand-title">
+                    <h1>E-SPORTS</h1>
+                    <span>ANALYTICS ENGINE</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="tab-overview">
+                    <i class="fa-solid fa-grid-2"></i> Overview & KPIs
+                </button>
+                <button class="nav-item" data-tab="tab-registration">
+                    <i class="fa-solid fa-plus-circle"></i> Registration Hub
+                </button>
+                <button class="nav-item" data-tab="tab-matches">
+                    <i class="fa-solid fa-gamepad"></i> Match Performance Logs
+                </button>
+                <button class="nav-item" data-tab="tab-analytics">
+                    <i class="fa-solid fa-chart-simple"></i> Analytics & Leaderboards
+                </button>
+                <button class="nav-item" data-tab="tab-sql-lab">
+                    <i class="fa-solid fa-terminal"></i> SQL Query Workbench
+                </button>
+                <button class="nav-item" data-tab="tab-schema">
+                    <i class="fa-solid fa-diagram-project"></i> 3NF Schema & Docs
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="db-badge">
+                    <span class="db-dot"></span>
+                    <span>MySQL 8.0 • Connected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <main class="main-content">
+            <!-- Top Header Bar -->
+            <header class="content-header">
+                <div class="header-left">
+                    <h2 id="pageTitle">Overview & Executive KPIs</h2>
+                    <span class="header-sub">Production SQL Database & Python Data Processing</span>
+                </div>
+
+                <div class="header-right">
+                    <div class="search-input-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="globalSearch" placeholder="Search team, player, or role...">
+                    </div>
+                    <button id="toggleSqlBtn" class="btn-secondary">
+                        <i class="fa-solid fa-code"></i> Toggle SQL Queries
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: OVERVIEW & KPIS -->
+            <section id="tab-overview" class="tab-pane active">
+                <!-- KPI Metric Cards Grid -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">TOTAL PRIZE MONEY POOL</span>
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div class="kpi-value" id="kpiPrize">$0.00</div>
+                        <div class="kpi-footer">Extracted from <code>tournaments</code> table</div>
+                        <div class="sql-drawer hidden">
+                            <pre><code>SELECT SUM(Prize_Pool) FROM tournaments;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">TOP FRANCHISE WIN RATE</span>
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <div class="kpi-value" id="kpiTopTeam">Loading...</div>
+                        <div class="kpi-footer">SQL View: <code>vw_team_performance</code></div>
+                        <div class="sql-drawer hidden">
+                            <pre><code>SELECT Team_Name, Win_Rate_Pct FROM vw_team_performance ORDER BY Win_Rate_Pct DESC LIMIT 1;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">LEAGUE AVERAGE KDA</span>
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </div>
+                        <div class="kpi-value" id="kpiKda">0.00 KDA</div>
+                        <div class="kpi-footer">Aggregated from <code>match_performance</code></div>
+                        <div class="sql-drawer hidden">
+                            <pre><code>SELECT ROUND(AVG((Kills + Assists) / NULLIF(Deaths, 0)), 2) FROM match_performance;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">LEAGUE MVP PLAYER</span>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div class="kpi-value" id="kpiMvp">Loading...</div>
+                        <div class="kpi-footer">Highest Win & Elimination Frequency</div>
+                        <div class="sql-drawer hidden">
+                            <pre><code>SELECT p.Player_Name, COUNT(*) FROM match_performance m JOIN players p ON m.Player_ID=p.Player_ID WHERE m.Match_Result='Win' GROUP BY p.Player_Name ORDER BY 2 DESC LIMIT 1;</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid-2-col margin-top">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-column"></i> Top Franchises by Victories & Win Rate %</h3>
+                            <span class="mono-badge">SQL Aggregation</span>
+                        </div>
+                        <div class="sql-drawer hidden">
+                            <pre><code>SELECT t.Team_Name, COUNT(m.Match_ID) AS Played, SUM(CASE WHEN m.Match_Result = 'Win' THEN 1 ELSE 0 END) AS Wins FROM teams t JOIN match_performance m ON ... GROUP BY t.Team_Name;</code></pre>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="teamChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-line"></i> Monthly Match Activity Volume</h3>
+                            <span class="mono-badge">Temporal Trend</span>
+                        </div>
+                        <div class="sql-drawer hidden">
+                            <pre><code>SELECT DATE_FORMAT(Start_Date, '%Y-%m') AS Month, COUNT(*) FROM tournaments GROUP BY Month;</code></pre>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: REGISTRATION HUB -->
+            <section id="tab-registration" class="tab-pane">
+                <div class="grid-3-col">
+                    <!-- Form 1: Add Team -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-shield"></i> Register Franchise Team</h3>
+                        </div>
+                        <form id="addTeamForm" class="mono-form">
+                            <div class="form-group">
+                                <label>Team Name</label>
+                                <input type="text" id="regTeamName" required placeholder="e.g. Sentinels">
+                            </div>
+                            <div class="form-group">
+                                <label>Region</label>
+                                <select id="regTeamRegion">
+                                    <option value="NA">North America (NA)</option>
+                                    <option value="EU">Europe (EU)</option>
+                                    <option value="APAC">Asia-Pacific (APAC)</option>
+                                    <option value="LATAM">LATAM</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Head Coach</label>
+                                <input type="text" id="regTeamCoach" required placeholder="e.g. Kaplan">
+                            </div>
+                            <button type="submit" class="btn-primary">Register Team</button>
+                        </form>
+                    </div>
+
+                    <!-- Form 2: Add Player -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-user-plus"></i> Register Pro Player</h3>
+                        </div>
+                        <form id="addPlayerForm" class="mono-form">
+                            <div class="form-group">
+                                <label>Player Alias</label>
+                                <input type="text" id="regPlayerName" required placeholder="e.g. TenZ">
+                            </div>
+                            <div class="form-group">
+                                <label>Select Team</label>
+                                <select id="regPlayerTeam"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Tactical Role</label>
+                                <select id="regPlayerRole">
+                                    <option value="Duelist">Duelist</option>
+                                    <option value="Initiator">Initiator</option>
+                                    <option value="Controller">Controller</option>
+                                    <option value="Sentinel">Sentinel</option>
+                                    <option value="Flex">Flex</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Age</label>
+                                <input type="number" id="regPlayerAge" value="21" min="16" max="40">
+                            </div>
+                            <div class="form-group">
+                                <label>Career Earnings ($)</label>
+                                <input type="number" id="regPlayerEarn" value="50000" min="0">
+                            </div>
+                            <button type="submit" class="btn-primary">Register Player</button>
+                        </form>
+                    </div>
+
+                    <!-- Form 3: Add Tournament -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-trophy"></i> Create Tournament</h3>
+                        </div>
+                        <form id="addTourneyForm" class="mono-form">
+                            <div class="form-group">
+                                <label>Tournament Name</label>
+                                <input type="text" id="regTourneyName" required placeholder="e.g. Masters Tokyo">
+                            </div>
+                            <div class="form-group">
+                                <label>Game Title</label>
+                                <select id="regTourneyGame">
+                                    <option value="Valorant">Valorant</option>
+                                    <option value="BGMI">BGMI</option>
+                                    <option value="CS2">CS2</option>
+                                    <option value="Dota 2">Dota 2</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Start Date</label>
+                                <input type="date" id="regTourneyDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Prize Pool ($ USD)</label>
+                                <input type="number" id="regTourneyPrize" value="250000" min="1000">
+                            </div>
+                            <button type="submit" class="btn-primary">Create Tournament</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Active Tournaments Table -->
+                <div class="card margin-top">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-list"></i> Active Tournaments & Prize Pools</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="mono-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tournament Name</th>
+                                    <th>Game Title</th>
+                                    <th>Start Date</th>
+                                    <th>Prize Pool ($ USD)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tourneyTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: MATCH LOGS -->
+            <section id="tab-matches" class="tab-pane">
+                <div class="grid-2-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-pen-to-square"></i> Log Match Performance</h3>
+                        </div>
+                        <form id="logMatchForm" class="mono-form">
+                            <div class="form-group">
+                                <label>Select Tournament</label>
+                                <select id="logMatchTourney"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Select Player</label>
+                                <select id="logMatchPlayer"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Kills</label>
+                                <input type="number" id="logKills" value="20" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Deaths</label>
+                                <input type="number" id="logDeaths" value="12" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Assists</label>
+                                <input type="number" id="logAssists" value="5" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Damage Dealt (HP)</label>
+                                <input type="number" id="logDamage" value="3500" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Headshot %</label>
+                                <input type="number" id="logHeadshot" value="40" min="0" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label>Match Outcome</label>
+                                <select id="logResult">
+                                    <option value="Win">Win</option>
+                                    <option value="Loss">Loss</option>
+                                    <option value="Draw">Draw</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary">Log Performance Stats</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-clock-rotate-left"></i> Match Logs & Deletion</h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="mono-table">
+                                <thead>
+                                    <tr>
+                                        <th>Match ID</th>
+                                        <th>Tournament</th>
+                                        <th>Player</th>
+                                        <th>K/D/A</th>
+                                        <th>Damage</th>
+                                        <th>HS%</th>
+                                        <th>Result</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="matchLogsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: ANALYTICS & LEADERBOARDS -->
+            <section id="tab-analytics" class="tab-pane">
+                <div class="grid-2-col">
+                    <!-- Team Leaderboard -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-list-ol"></i> Franchise Team Leaderboard</h3>
+                            <span class="mono-badge">SQL View</span>
+                        </div>
+                        <div class="sql-drawer hidden">
+                            <pre><code>SELECT Team_ID, Team_Name, Region, Coach, Matches_Played, Wins, Win_Rate_Pct FROM vw_team_performance ORDER BY Win_Rate_Pct DESC;</code></pre>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="mono-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Team Name</th>
+                                        <th>Region</th>
+                                        <th>Coach</th>
+                                        <th>Matches</th>
+                                        <th>Wins</th>
+                                        <th>Win Rate %</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teamLeaderboardBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Player Leaderboard -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-user-ninja"></i> Player Combat Analytics</h3>
+                            <span class="mono-badge">SQL View</span>
+                        </div>
+                        <div class="sql-drawer hidden">
+                            <pre><code>SELECT Player_ID, Player_Name, Team_Name, Role, Total_Kills, KD_Ratio, Avg_Damage, Headshot_Pct FROM vw_player_analytics ORDER BY KD_Ratio DESC;</code></pre>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="mono-table">
+                                <thead>
+                                    <tr>
+                                        <th>Player Alias</th>
+                                        <th>Team</th>
+                                        <th>Role</th>
+                                        <th>Kills</th>
+                                        <th>K/D Ratio</th>
+                                        <th>Avg Damage</th>
+                                        <th>HS %</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="playerLeaderboardBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: SQL QUERY WORKBENCH -->
+            <section id="tab-sql-lab" class="tab-pane">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-terminal"></i> Live SQL Query Workbench (MySQL Engine)</h3>
+                        <span>Execute custom SQL queries directly against database tables</span>
+                    </div>
+
+                    <div class="preset-sql-bar">
+                        <span class="preset-title">Preset SQL Queries:</span>
+                        <button class="btn-preset" data-query="SELECT * FROM teams;">teams</button>
+                        <button class="btn-preset" data-query="SELECT * FROM players;">players</button>
+                        <button class="btn-preset" data-query="SELECT * FROM tournaments;">tournaments</button>
+                        <button class="btn-preset" data-query="SELECT * FROM match_performance ORDER BY Match_ID DESC LIMIT 10;">match_performance</button>
+                        <button class="btn-preset" data-query="SELECT t.Team_Name, COUNT(m.Match_ID) as Played, SUM(CASE WHEN m.Match_Result='Win' THEN 1 ELSE 0 END) as Wins FROM teams t LEFT JOIN players p ON t.Team_ID=p.Team_ID LEFT JOIN match_performance m ON p.Player_ID=m.Player_ID GROUP BY t.Team_Name;">Team Win Rates</button>
+                    </div>
+
+                    <div class="sql-editor-wrapper">
+                        <textarea id="sqlQueryInput" rows="4" class="sql-textarea" placeholder="SELECT * FROM players WHERE Role='Duelist';"></textarea>
+                        <div class="editor-footer">
+                            <button id="runSqlBtn" class="btn-primary">
+                                <i class="fa-solid fa-play"></i> Run Query
+                            </button>
+                            <span id="queryStatus" class="query-status">Ready</span>
+                        </div>
+                    </div>
+
+                    <div class="card margin-top">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-table"></i> Execution Output Table</h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="mono-table" id="sqlOutputTable">
+                                <thead id="sqlOutputHead">
+                                    <tr><th>Click "Run Query" or a preset button above to execute SQL.</th></tr>
+                                </thead>
+                                <tbody id="sqlOutputBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: 3NF SCHEMA & DOCUMENTS -->
+            <section id="tab-schema" class="tab-pane">
+                <div class="grid-2-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-diagram-project"></i> 3NF Relational Database Schema Architecture</h3>
+                        </div>
+                        <div class="schema-diagram">
+                            <div class="schema-box">
+                                <h4>teams</h4>
+                                <p><u>Team_ID (PK)</u>, Team_Name, Region, Coach</p>
+                            </div>
+                            <div class="schema-rel"><i class="fa-solid fa-arrow-down"></i> 1-to-Many</div>
+                            <div class="schema-box">
+                                <h4>players</h4>
+                                <p><u>Player_ID (PK)</u>, <i>Team_ID (FK)</i>, Player_Name, Role, Age, Total_Earnings</p>
+                            </div>
+                            <div class="schema-rel"><i class="fa-solid fa-arrow-down"></i> 1-to-Many</div>
+                            <div class="schema-box">
+                                <h4>match_performance</h4>
+                                <p><u>Match_ID (PK)</u>, <i>Tournament_ID (FK)</i>, <i>Player_ID (FK)</i>, Kills, Deaths, Assists, Damage_Dealt, Headshot_Percentage, Match_Result</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-file-code"></i> SQL Engine Constraints & Views</h3>
+                        </div>
+                        <div class="doc-text">
+                            <h5>1. Primary & Foreign Keys</h5>
+                            <p>Enforces strict referential integrity across <code>teams</code>, <code>players</code>, <code>tournaments</code>, and <code>match_performance</code> with <code>ON DELETE CASCADE</code>.</p>
+                            
+                            <h5>2. SQL Views</h5>
+                            <p><code>vw_team_performance</code> aggregates win rates and match totals dynamically.</p>
+                            
+                            <h5>3. Data Validation</h5>
+                            <p>Check constraints ensure non-negative prize pools, non-negative kills/deaths, and valid percentage ranges.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

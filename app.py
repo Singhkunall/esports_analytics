@@ -2,7 +2,8 @@
 ===============================================================================
 E-sports Tournament Management System And Tournament Performance & Player Analytics
 -------------------------------------------------------------------------------
-Tech Stack: Streamlit, MySQL (mysql-connector-python/pymysql), Pandas, NumPy, Plotly
+Ultra-Interactive Enterprise UI Edition
+Tech Stack: Streamlit, Plotly (3D & Hierarchical), MySQL / SQLite, Pandas, NumPy
 ===============================================================================
 """
 
@@ -16,62 +17,107 @@ import streamlit as st
 
 # Streamlit Page Configuration
 st.set_page_config(
-    page_title="E-sports Tournament Management System & Analytics",
+    page_title="E-sports Analytics & Tournament Management System",
     page_icon="🎮",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Custom Monochromatic Enterprise Styling (Shadcn / Linear Minimalist Style)
+# Custom High-End Interactive CSS (Glassmorphism, Hover Effects, Custom Cards)
 st.markdown("""
     <style>
+    /* Global Base */
     .main {
-        background-color: #09090b;
-        color: #fafafa;
-        font-family: 'Inter', sans-serif;
+        background-color: #0b0f19;
+        color: #f1f5f9;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
     .stApp {
-        background-color: #09090b;
+        background-color: #0b0f19;
     }
+    
+    /* Navigation Tabs Styling */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background-color: #121215;
-        padding: 6px;
-        border-radius: 8px;
-        border: 1px solid #27272a;
+        gap: 12px;
+        background-color: #111827;
+        padding: 8px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
     .stTabs [data-baseweb="tab"] {
-        height: 44px;
+        height: 48px;
         background-color: transparent;
-        border-radius: 6px;
-        color: #a1a1aa;
+        border-radius: 8px;
+        color: #94a3b8;
         font-weight: 600;
-        padding: 0 18px;
+        padding: 0 20px;
+        transition: all 0.2s ease;
     }
     .stTabs [aria-selected="true"] {
-        background-color: #ffffff !important;
-        color: #000000 !important;
+        background: linear-gradient(135deg, #6366f1, #3b82f6) !important;
+        color: #ffffff !important;
         font-weight: 700 !important;
+        box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
     }
+    
+    /* Custom KPI Glass Cards */
+    .kpi-glass-card {
+        background: rgba(17, 24, 39, 0.7);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 20px;
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    }
+    .kpi-glass-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(99, 102, 241, 0.5);
+        box-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.2);
+    }
+    .kpi-icon {
+        font-size: 24px;
+        margin-bottom: 8px;
+    }
+    .kpi-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #94a3b8;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .kpi-val {
+        font-size: 28px;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 6px 0;
+        letter-spacing: -0.5px;
+    }
+    .kpi-sub {
+        font-size: 11px;
+        color: #38bdf8;
+        font-weight: 500;
+    }
+    
+    /* Native Metrics Styling */
     div[data-testid="stMetricValue"] {
         font-size: 26px;
         font-weight: 800;
-        color: #ffffff;
+        color: #38bdf8;
     }
     div[data-testid="stMetric"] {
-        background-color: #121215;
-        border: 1px solid #27272a;
+        background: rgba(17, 24, 39, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
         padding: 16px;
-        border-radius: 8px;
+        border-radius: 12px;
     }
-    .sql-code-block {
-        background-color: #000000;
-        border: 1px solid #27272a;
-        padding: 10px;
-        border-radius: 6px;
-        font-family: monospace;
-        font-size: 12px;
-        color: #a1a1aa;
+    
+    /* Code Expander styling */
+    .stExpander {
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 10px !important;
+        background-color: #111827 !important;
     }
     </style>
 """, unsafe_allow_html=True)
@@ -81,7 +127,7 @@ st.markdown("""
 # -----------------------------------------------------------------------------
 
 def get_mysql_connection(db_host, db_user, db_pass, db_name, db_port):
-    """Attempts connecting to MySQL database server."""
+    """Connects to local MySQL database server."""
     try:
         import mysql.connector
         conn = mysql.connector.connect(
@@ -99,7 +145,7 @@ def get_mysql_connection(db_host, db_user, db_pass, db_name, db_port):
         return None, str(e)
 
 def get_sqlite_fallback():
-    """Fallback to embedded SQLite engine if MySQL daemon is unreachable."""
+    """Fallback to embedded SQLite engine if MySQL is offline."""
     db_path = "esports_db.sqlite"
     conn = sqlite3.connect(db_path, check_same_thread=False)
     return conn, "Local Embedded SQLite Engine"
@@ -212,7 +258,9 @@ def seed_database(conn):
         ('Fnatic', 'EU', 'Elmapuddy'),
         ('Paper Rex', 'APAC', 'alecks'),
         ('G2 Esports', 'NA', 'JoshRT'),
-        ('Team Liquid', 'EU', 'eMIL')
+        ('Team Liquid', 'EU', 'eMIL'),
+        ('DRX Esports', 'APAC', 'termi'),
+        ('LOUD Esports', 'LATAM', 'stk')
     ]
     for name, reg, coach in teams_data:
         try:
@@ -242,7 +290,9 @@ def seed_database(conn):
         ('something', 3, 'Duelist', 22, 510000.00),
         ('f0rsakeN', 3, 'Flex', 20, 580000.00),
         ('leaf', 4, 'Duelist', 21, 390000.00),
-        ('Jamppi', 5, 'Initiator', 22, 420000.00)
+        ('Jamppi', 5, 'Initiator', 22, 420000.00),
+        ('BuZz', 6, 'Duelist', 21, 380000.00),
+        ('Less', 7, 'Sentinel', 20, 490000.00)
     ]
     for pname, tid, role, age, earn in players_data:
         try:
@@ -260,7 +310,9 @@ def seed_database(conn):
         (4, 1, 32, 16, 8, 5200, 51.0, 'Win'),
         (4, 3, 27, 18, 7, 4300, 44.0, 'Loss'),
         (5, 7, 26, 13, 5, 4100, 39.5, 'Win'),
-        (6, 8, 18, 15, 9, 2900, 31.0, 'Loss')
+        (6, 8, 18, 15, 9, 2900, 31.0, 'Loss'),
+        (4, 9, 24, 14, 6, 3800, 40.0, 'Win'),
+        (4, 10, 25, 13, 7, 4000, 43.5, 'Win')
     ]
     for tourney_id, pid, k, d, a, dmg, hs, res in perf_data:
         try:
@@ -272,13 +324,17 @@ def seed_database(conn):
 
     conn.commit()
 
+# Helper for CSV download
+def convert_df_to_csv(df):
+    return df.to_csv(index=False).encode('utf-8')
+
 # -----------------------------------------------------------------------------
 # SIDEBAR CONFIGURATION
 # -----------------------------------------------------------------------------
-st.sidebar.title("🎮 E-sports Dashboard")
+st.sidebar.title("🎮 E-sports Analytics Hub")
 st.sidebar.markdown("---")
 
-st.sidebar.subheader("🔌 MySQL Credentials")
+st.sidebar.subheader("🔌 MySQL Database Configuration")
 db_host = st.sidebar.text_input("MySQL Host", value="localhost")
 db_port = st.sidebar.text_input("MySQL Port", value="3306")
 db_user = st.sidebar.text_input("MySQL User", value="root")
@@ -295,12 +351,24 @@ initialize_database(conn, engine_type)
 st.sidebar.success(f"Connected: **{engine_type}**")
 st.sidebar.markdown("---")
 
-# Main Dashboard Title
-st.title("🏆 E-sports Tournament Management & Performance Analytics System")
-st.markdown("Production-Ready Python Application integrated with MySQL Relational Database.")
+st.sidebar.subheader("⚡ Quick Export Options")
+exp_players = pd.read_sql_query("SELECT * FROM players;", conn)
+st.sidebar.download_button(
+    label="📄 Download Players CSV",
+    data=convert_df_to_csv(exp_players),
+    file_name="esports_players.csv",
+    mime="text/csv",
+    use_container_width=True
+)
 
 # -----------------------------------------------------------------------------
-# EXACT 4 REQUIRED CORE FUNCTIONAL MODULE TABS
+# MAIN HEADER
+# -----------------------------------------------------------------------------
+st.title("🏆 E-sports Tournament Management & Performance Analytics")
+st.markdown("Ultra-Interactive Production Application • Real-time SQL Database Engine • 3D & Hierarchical Analytics")
+
+# -----------------------------------------------------------------------------
+# 4 CORE FUNCTIONAL MODULE TABS
 # -----------------------------------------------------------------------------
 tab1, tab2, tab3, tab4 = st.tabs([
     "🏛️ Tab 1: Tournament Management Hub",
@@ -314,18 +382,18 @@ tab1, tab2, tab3, tab4 = st.tabs([
 # =============================================================================
 with tab1:
     st.header("Tournament & Franchise Registration Hub")
-    st.markdown("Register new Tournaments, Teams, and Players directly into MySQL database tables.")
+    st.markdown("Register new Entities into MySQL relational database tables with real-time feedback.")
 
     col1, col2, col3 = st.columns(3)
 
-    # Form 1: Register Team
+    # Form 1: Add Team
     with col1:
         st.subheader("➕ Add New Team")
         with st.form("add_team_form", clear_on_submit=True):
             t_name = st.text_input("Team Name (e.g. Sentinels)")
             t_region = st.selectbox("Region", ["NA", "EU", "APAC", "LATAM", "KR", "CN"])
             t_coach = st.text_input("Head Coach Name")
-            submit_team = st.form_submit_button("Register Team")
+            submit_team = st.form_submit_button("Register Franchise Team", use_container_width=True)
 
             if submit_team and t_name and t_coach:
                 cursor = conn.cursor()
@@ -334,22 +402,22 @@ with tab1:
                 except Exception:
                     cursor.execute("INSERT INTO teams (Team_Name, Region, Coach) VALUES (?, ?, ?);", (t_name, t_region, t_coach))
                 conn.commit()
-                st.toast(f"✅ Team '{t_name}' registered in MySQL!", icon="🎉")
+                st.toast(f"✅ Franchise Team '{t_name}' registered!", icon="🎉")
                 st.rerun()
 
-    # Form 2: Register Player
+    # Form 2: Add Player
     with col2:
         st.subheader("👤 Add New Player")
         teams_df = pd.read_sql_query("SELECT Team_ID, Team_Name FROM teams;", conn)
         team_map = dict(zip(teams_df['Team_Name'], teams_df['Team_ID'])) if not teams_df.empty else {}
 
         with st.form("add_player_form", clear_on_submit=True):
-            p_name = st.text_input("Player Name (e.g. TenZ)")
-            p_team = st.selectbox("Select Team", list(team_map.keys()) if team_map else ["No Teams Registered"])
-            p_role = st.selectbox("Role", ["Duelist", "Initiator", "Controller", "Sentinel", "Flex", "Sniper"])
+            p_name = st.text_input("Player Alias (e.g. TenZ)")
+            p_team = st.selectbox("Assign Team", list(team_map.keys()) if team_map else ["No Teams Registered"])
+            p_role = st.selectbox("Tactical Role", ["Duelist", "Initiator", "Controller", "Sentinel", "Flex", "Sniper"])
             p_age = st.number_input("Age", min_value=16, max_value=40, value=21)
             p_earn = st.number_input("Career Earnings ($)", min_value=0.0, value=50000.0)
-            submit_player = st.form_submit_button("Register Player")
+            submit_player = st.form_submit_button("Register Pro Player", use_container_width=True)
 
             if submit_player and p_name and p_team in team_map:
                 cursor = conn.cursor()
@@ -361,18 +429,18 @@ with tab1:
                     cursor.execute("INSERT INTO players (Player_Name, Team_ID, Role, Age, Total_Earnings) VALUES (?, ?, ?, ?, ?);",
                                    (p_name, tid, p_role, p_age, p_earn))
                 conn.commit()
-                st.toast(f"✅ Player '{p_name}' assigned to {p_team}!", icon="🎉")
+                st.toast(f"✅ Player '{p_name}' assigned to {p_team}!", icon="🎯")
                 st.rerun()
 
-    # Form 3: Register Tournament
+    # Form 3: Add Tournament
     with col3:
-        st.subheader("🏆 Add New Tournament")
+        st.subheader("🏆 Create Tournament")
         with st.form("add_tourney_form", clear_on_submit=True):
-            tr_name = st.text_input("Tournament Name")
+            tr_name = st.text_input("Tournament Event Name")
             tr_game = st.selectbox("Game Title", ["Valorant", "BGMI", "CS2", "Dota 2", "League of Legends"])
             tr_date = st.date_input("Start Date")
             tr_prize = st.number_input("Prize Pool ($ USD)", min_value=1000.0, value=250000.0)
-            submit_tr = st.form_submit_button("Create Tournament")
+            submit_tr = st.form_submit_button("Create Tournament Event", use_container_width=True)
 
             if submit_tr and tr_name:
                 cursor = conn.cursor()
@@ -383,28 +451,40 @@ with tab1:
                     cursor.execute("INSERT INTO tournaments (Tournament_Name, Game_Title, Start_Date, Prize_Pool) VALUES (?, ?, ?, ?);",
                                    (tr_name, tr_game, str(tr_date), tr_prize))
                 conn.commit()
-                st.toast(f"✅ Tournament '{tr_name}' created!", icon="🎉")
+                st.toast(f"✅ Tournament '{tr_name}' created!", icon="🏆")
                 st.rerun()
 
     st.markdown("---")
-    st.subheader("📋 Active Tournaments & Schedule Inspector")
+    st.subheader("📋 Active Tournaments & Multi-Filter Schedule Inspector")
 
     tourneys_df = pd.read_sql_query("SELECT * FROM tournaments;", conn)
     if not tourneys_df.empty:
-        games = ["All Games"] + list(tourneys_df['Game_Title'].unique())
-        sel_game = st.selectbox("Filter Tournaments by Game Title:", games)
+        fc1, fc2 = st.columns([2, 1])
+        with fc1:
+            games_opt = st.multiselect("Filter by Game Titles:", tourneys_df['Game_Title'].unique(), default=list(tourneys_df['Game_Title'].unique()))
+        with fc2:
+            search_kw = st.text_input("🔍 Search Tournament Name:", placeholder="e.g. Masters")
 
-        filtered_tourneys = tourneys_df if sel_game == "All Games" else tourneys_df[tourneys_df['Game_Title'] == sel_game]
-        st.dataframe(filtered_tourneys, use_container_width=True)
+        filtered = tourneys_df[tourneys_df['Game_Title'].isin(games_opt)]
+        if search_kw:
+            filtered = filtered[filtered['Tournament_Name'].str.contains(search_kw, case=False)]
+
+        st.dataframe(filtered, use_container_width=True)
+        st.download_button(
+            label="📄 Export Filtered Tournaments CSV",
+            data=convert_df_to_csv(filtered),
+            file_name="tournaments_filtered.csv",
+            mime="text/csv"
+        )
     else:
-        st.info("No tournaments registered in MySQL database yet.")
+        st.info("No tournaments registered in database yet.")
 
 # =============================================================================
 # TAB 2: MATCH & PERFORMANCE DATA ENTRY
 # =============================================================================
 with tab2:
     st.header("Match & Performance Data Entry Logger")
-    st.markdown("Log individual match results and player statistics linked to specific tournaments.")
+    st.markdown("Log match statistics or manage/delete past performance records with instant database synchronization.")
 
     tourneys_df = pd.read_sql_query("SELECT Tournament_ID, Tournament_Name FROM tournaments;", conn)
     players_df = pd.read_sql_query("SELECT Player_ID, Player_Name FROM players;", conn)
@@ -414,21 +494,21 @@ with tab2:
 
     if tourney_map and player_map:
         with st.form("match_entry_form", clear_on_submit=True):
-            st.subheader("➕ Log Match Performance")
+            st.subheader("➕ Log Match Performance Stats")
             c1, c2, c3 = st.columns(3)
             with c1:
-                sel_tr = st.selectbox("Select Tournament", list(tourney_map.keys()))
-                sel_pl = st.selectbox("Select Player", list(player_map.keys()))
-                match_res = st.selectbox("Match Result", ["Win", "Loss", "Draw"])
+                sel_tr = st.selectbox("Select Tournament Event", list(tourney_map.keys()))
+                sel_pl = st.selectbox("Select Player Alias", list(player_map.keys()))
+                match_res = st.selectbox("Match Outcome", ["Win", "Loss", "Draw"])
             with c2:
-                kills = st.number_input("Kills", min_value=0, value=20)
+                kills = st.number_input("Kills (Eliminations)", min_value=0, value=22)
                 deaths = st.number_input("Deaths", min_value=0, value=12)
-                assists = st.number_input("Assists", min_value=0, value=5)
+                assists = st.number_input("Assists", min_value=0, value=6)
             with c3:
-                damage = st.number_input("Damage Dealt (HP)", min_value=0, value=3500)
-                headshot = st.number_input("Headshot %", min_value=0.0, max_value=100.0, value=40.0)
+                damage = st.number_input("Combat Damage Dealt (HP)", min_value=0, value=3800)
+                headshot = st.number_input("Headshot Accuracy %", min_value=0.0, max_value=100.0, value=42.5)
 
-            submit_match = st.form_submit_button("Log Match Statistics")
+            submit_match = st.form_submit_button("Log Performance to Database", use_container_width=True)
 
             if submit_match:
                 tr_id = tourney_map[sel_tr]
@@ -447,11 +527,9 @@ with tab2:
                 conn.commit()
                 st.toast(f"✅ Match stats logged for {sel_pl}!", icon="🎯")
                 st.rerun()
-    else:
-        st.warning("Please register at least one Tournament and Player in Tab 1 before logging match stats.")
 
     st.markdown("---")
-    st.subheader("📜 Recent Match Performance Logs")
+    st.subheader("📜 Match Performance Logs & Record Deletion")
 
     recent_logs = pd.read_sql_query("""
         SELECT 
@@ -462,16 +540,33 @@ with tab2:
         JOIN players p ON m.Player_ID = p.Player_ID
         ORDER BY m.Match_ID DESC;
     """, conn)
-    st.dataframe(recent_logs, use_container_width=True)
+
+    if not recent_logs.empty:
+        st.dataframe(recent_logs, use_container_width=True)
+
+        col_del1, col_del2 = st.columns([3, 1])
+        with col_del1:
+            match_to_del = st.selectbox("Select Match ID to Remove:", recent_logs['Match_ID'])
+        with col_del2:
+            st.write("")
+            if st.button("🗑️ Delete Selected Record", type="primary"):
+                cursor = conn.cursor()
+                try:
+                    cursor.execute("DELETE FROM match_performance WHERE Match_ID = %s;", (match_to_del,))
+                except Exception:
+                    cursor.execute("DELETE FROM match_performance WHERE Match_ID = ?;", (match_to_del,))
+                conn.commit()
+                st.toast(f"Record #{match_to_del} deleted!", icon="🗑️")
+                st.rerun()
 
 # =============================================================================
 # TAB 3: PLAYER & TEAM ANALYTICS
 # =============================================================================
 with tab3:
-    st.header("Advanced Player & Team Analytics (SQL Powered)")
-    st.markdown("Executes SQL aggregation queries via Pandas to calculate core KPIs and metrics.")
+    st.header("Advanced Player & Team Performance Analytics")
+    st.markdown("Executes SQL aggregation queries to render KPI cards, combat tables, and Head-to-Head Player Comparisons.")
 
-    # Core Metrics Cards
+    # High-End Custom Glassmorphism Cards
     kpi_query = """
         SELECT 
             (SELECT SUM(Prize_Pool) FROM tournaments) as Total_Prize,
@@ -488,25 +583,116 @@ with tab3:
     except Exception:
         tot_prize, top_frag, high_kd, mvp = 0.0, "N/A", "N/A", "N/A"
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("💰 Total Prize Money Won", f"${tot_prize:,.2f}")
-    m2.metric("🎯 Top Fragger", top_frag)
-    m3.metric("⚡ Highest K/D Ratio", high_kd)
-    m4.metric("👑 Most Valuable Player (MVP)", mvp)
+    kc1, kc2, kc3, kc4 = st.columns(4)
+    with kc1:
+        st.markdown(f"""
+            <div class="kpi-glass-card">
+                <div class="kpi-icon">💰</div>
+                <div class="kpi-title">TOTAL PRIZE POOL</div>
+                <div class="kpi-val">${tot_prize:,.2f}</div>
+                <div class="kpi-sub">Across All Tournaments</div>
+            </div>
+        """, unsafe_allow_html=True)
+
+    with kc2:
+        st.markdown(f"""
+            <div class="kpi-glass-card">
+                <div class="kpi-icon">🎯</div>
+                <div class="kpi-title">TOP FRAGGER</div>
+                <div class="kpi-val">{top_frag}</div>
+                <div class="kpi-sub">Highest Total Eliminations</div>
+            </div>
+        """, unsafe_allow_html=True)
+
+    with kc3:
+        st.markdown(f"""
+            <div class="kpi-glass-card">
+                <div class="kpi-icon">⚡</div>
+                <div class="kpi-title">HIGHEST K/D RATIO</div>
+                <div class="kpi-val">{high_kd}</div>
+                <div class="kpi-sub">League Leading Efficiency</div>
+            </div>
+        """, unsafe_allow_html=True)
+
+    with kc4:
+        st.markdown(f"""
+            <div class="kpi-glass-card">
+                <div class="kpi-icon">👑</div>
+                <div class="kpi-title">MVP LEADER</div>
+                <div class="kpi-val">{mvp}</div>
+                <div class="kpi-sub">Most Match Victories</div>
+            </div>
+        """, unsafe_allow_html=True)
 
     st.markdown("---")
 
-    # Interactive Player & Team Selection Filters
+    # Interactive Player Comparison Radar Chart Engine
+    st.subheader("⚔️ Interactive Head-to-Head Player Comparison (Radar Profile)")
+    
     players_list_df = pd.read_sql_query("SELECT Player_Name FROM players;", conn)
-    teams_list_df = pd.read_sql_query("SELECT Team_Name FROM teams;", conn)
+    all_players = list(players_list_df['Player_Name']) if not players_list_df.empty else []
 
-    cf1, cf2 = st.columns(2)
-    with cf1:
-        sel_pl_filter = st.selectbox("Select Player to Filter Performance:", ["All Players"] + list(players_list_df['Player_Name']))
-    with cf2:
-        sel_tm_filter = st.selectbox("Select Team to Inspect Roster:", ["All Teams"] + list(teams_list_df['Team_Name']))
+    if len(all_players) >= 2:
+        rc1, rc2 = st.columns(2)
+        with rc1:
+            p1_sel = st.selectbox("Select Player 1 (Blue):", all_players, index=0)
+        with rc2:
+            p2_sel = st.selectbox("Select Player 2 (Red):", all_players, index=min(1, len(all_players)-1))
 
-    analytics_query = """
+        radar_sql = f"""
+            SELECT 
+                p.Player_Name,
+                SUM(m.Kills) as Total_Kills,
+                ROUND(SUM(m.Kills)*1.0/NULLIF(SUM(m.Deaths),0), 2) as KD_Ratio,
+                ROUND(AVG(m.Damage_Dealt),0) as Avg_Damage,
+                ROUND(AVG(m.Headshot_Percentage),1) as Headshot_Pct
+            FROM players p
+            LEFT JOIN match_performance m ON p.Player_ID = m.Player_ID
+            WHERE p.Player_Name IN ('{p1_sel}', '{p2_sel}')
+            GROUP BY p.Player_ID, p.Player_Name;
+        """
+        radar_df = pd.read_sql_query(radar_sql, conn)
+
+        if not radar_df.empty:
+            categories = ['Total Kills', 'K/D Ratio', 'Avg Damage (DPM)', 'Headshot %']
+            
+            fig_radar = go.Figure()
+
+            for idx, p_name in enumerate([p1_sel, p2_sel]):
+                p_row = radar_df[radar_df['Player_Name'] == p_name]
+                if not p_row.empty:
+                    # Normalize metrics for radar comparison
+                    vals = [
+                        float(p_row.iloc[0]['Total_Kills'] or 0),
+                        float(p_row.iloc[0]['KD_Ratio'] or 0) * 20,
+                        float(p_row.iloc[0]['Avg_Damage'] or 0) / 50,
+                        float(p_row.iloc[0]['Headshot_Pct'] or 0)
+                    ]
+                    color = '#38bdf8' if idx == 0 else '#f43f5e'
+                    fig_radar.add_trace(go.Scatterpolar(
+                        r=vals,
+                        theta=categories,
+                        fill='toself',
+                        name=p_name,
+                        line_color=color
+                    ))
+
+            fig_radar.update_layout(
+                polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
+                showlegend=True,
+                template="plotly_dark",
+                height=380
+            )
+            st.plotly_chart(fig_radar, use_container_width=True)
+
+    st.markdown("---")
+
+    # Interactive Table & Threshold Slider
+    st.subheader("📊 Aggregated Player Combat Analytics Table")
+    
+    threshold_kd = st.slider("Filter Players with Minimum K/D Ratio:", min_value=0.0, max_value=3.0, value=1.0, step=0.1)
+
+    analytics_query = f"""
         SELECT 
             p.Player_Name,
             t.Team_Name,
@@ -523,37 +709,33 @@ with tab3:
         JOIN teams t ON p.Team_ID = t.Team_ID
         LEFT JOIN match_performance m ON p.Player_ID = m.Player_ID
         GROUP BY p.Player_ID, p.Player_Name, t.Team_Name, t.Region, p.Role
+        HAVING KD_Ratio >= {threshold_kd} OR KD_Ratio IS NULL;
     """
     analytics_df = pd.read_sql_query(analytics_query, conn)
-
-    if sel_pl_filter != "All Players":
-        analytics_df = analytics_df[analytics_df['Player_Name'] == sel_pl_filter]
-    if sel_tm_filter != "All Teams":
-        analytics_df = analytics_df[analytics_df['Team_Name'] == sel_tm_filter]
-
-    st.subheader("📊 Aggregated Player & Team Performance Metrics Table")
     st.dataframe(analytics_df, use_container_width=True)
 
-    with st.expander("🔍 Inspect Underlying SQL Query"):
+    with st.expander("🔍 Inspect Underlying SQL Aggregation Query"):
         st.code(analytics_query, language="sql")
 
 # =============================================================================
 # TAB 4: VISUALIZATIONS & INSIGHTS
 # =============================================================================
 with tab4:
-    st.header("Dynamic Data Visualizations & Insights")
-    st.markdown("Interactive Plotly charts evaluating combat efficiency, damage correlations, and prize pool distribution.")
+    st.header("Dynamic Plotly Visual Intelligence")
+    st.markdown("Multi-dimensional 3D, Hierarchical Treemap & Scatter Analytics powered by Plotly Graph Objects.")
 
     viz_query = """
         SELECT 
             p.Player_Name,
             t.Team_Name,
             t.Region,
+            p.Role,
             tr.Game_Title,
             tr.Prize_Pool,
             m.Kills,
             m.Deaths,
             m.Damage_Dealt,
+            m.Headshot_Percentage,
             m.Match_Result
         FROM match_performance m
         JOIN players p ON m.Player_ID = p.Player_ID
@@ -565,9 +747,9 @@ with tab4:
     if not viz_df.empty:
         c1, c2 = st.columns(2)
 
-        # Bar Chart comparing top players by Total Kills and K/D Ratio
+        # 1. Plotly Bar Chart: Eliminations & K/D Ratio
         with c1:
-            st.subheader("🎯 Top Players by Total Kills and K/D Ratio")
+            st.subheader("🎯 Top Players by Total Eliminations")
             player_grp = viz_df.groupby('Player_Name').agg(
                 Total_Kills=('Kills', 'sum'),
                 Total_Deaths=('Deaths', 'sum')
@@ -577,58 +759,59 @@ with tab4:
 
             fig1 = px.bar(
                 player_grp, x='Player_Name', y='Total_Kills',
-                color='KD_Ratio', color_continuous_scale='plasma',
-                title="Top Players by Total Eliminations & K/D Efficiency",
+                color='KD_Ratio', color_continuous_scale='viridis',
+                title="Total Eliminations & K/D Efficiency",
                 labels={'Player_Name': 'Player Alias', 'Total_Kills': 'Total Kills'}
             )
             fig1.update_layout(template="plotly_dark", height=420)
             st.plotly_chart(fig1, use_container_width=True)
 
-        # Scatter plot analyzing Correlation between Damage Dealt and Match Win Rate
+        # 2. Plotly 3D Scatter Chart: Kills vs Damage vs Headshot %
         with c2:
-            st.subheader("💥 Damage Dealt vs Match Win Rate Correlation")
-            fig2 = px.scatter(
-                viz_df, x='Damage_Dealt', y='Kills',
-                color='Match_Result', size='Kills',
+            st.subheader("🎲 3D Combat Matrix (Kills vs Damage vs Headshots)")
+            fig_3d = px.scatter_3d(
+                viz_df, x='Damage_Dealt', y='Kills', z='Headshot_Percentage',
+                color='Match_Result', symbol='Role',
                 hover_data=['Player_Name', 'Team_Name'],
-                title="Correlation: Combat Damage Dealt (HP) vs Kills & Match Outcome",
+                title="3D Performance Cluster Matrix",
                 color_discrete_map={'Win': '#10b981', 'Loss': '#ef4444', 'Draw': '#f59e0b'}
             )
-            fig2.update_layout(template="plotly_dark", height=420)
-            st.plotly_chart(fig2, use_container_width=True)
+            fig_3d.update_layout(template="plotly_dark", height=420)
+            st.plotly_chart(fig_3d, use_container_width=True)
 
         st.markdown("---")
 
         c3, c4 = st.columns(2)
 
-        # Pie chart / Donut chart showing Prize Pool distribution across Game Titles
+        # 3. Plotly Sunburst Hierarchy: Region -> Team -> Player
         with c3:
-            st.subheader("💰 Prize Pool Share by Game Title")
+            st.subheader("🌳 Regional Franchise Hierarchy (Sunburst Chart)")
+            fig_sunburst = px.sunburst(
+                viz_df, path=['Region', 'Team_Name', 'Player_Name'], values='Kills',
+                title="Eliminations Breakdown by Region & Team",
+                color='Kills', color_continuous_scale='plasma'
+            )
+            fig_sunburst.update_layout(template="plotly_dark", height=420)
+            st.plotly_chart(fig_sunburst, use_container_width=True)
+
+        # 4. Plotly Donut Chart: Prize Purse by Game Title
+        with c4:
+            st.subheader("💰 Prize Purse Distribution across Game Titles")
             tourney_dist = pd.read_sql_query("SELECT Game_Title, SUM(Prize_Pool) as Total_Prize FROM tournaments GROUP BY Game_Title;", conn)
 
-            fig3 = px.pie(
+            fig_donut = px.pie(
                 tourney_dist, values='Total_Prize', names='Game_Title',
-                hole=0.45, title="Prize Pool Distribution across E-sports Titles",
+                hole=0.45, title="Prize Purse Share by Game Title",
                 color_discrete_sequence=px.colors.qualitative.Dark24
             )
-            fig3.update_layout(template="plotly_dark", height=420)
-            st.plotly_chart(fig3, use_container_width=True)
+            fig_donut.update_layout(template="plotly_dark", height=420)
+            st.plotly_chart(fig_donut, use_container_width=True)
 
-        # Pie chart / Donut chart showing Prize Pool distribution across Regions
-        with c4:
-            st.subheader("🌍 Regional Team Share Distribution")
-            team_dist = pd.read_sql_query("SELECT Region, COUNT(*) as Team_Count FROM teams GROUP BY Region;", conn)
-
-            fig4 = px.pie(
-                team_dist, values='Team_Count', names='Region',
-                hole=0.45, title="Pro Teams Count per Region",
-                color_discrete_sequence=px.colors.qualitative.Pastel
-            )
-            fig4.update_layout(template="plotly_dark", height=420)
-            st.plotly_chart(fig4, use_container_width=True)
+        with st.expander("🔍 Inspect Visualization SQL Queries"):
+            st.code(viz_query, language="sql")
     else:
-        st.info("Log match performances in Tab 2 to render dynamic analytical charts.")
+        st.info("Log match performances in Tab 2 to render dynamic 3D & Hierarchical charts.")
 
 # Footer
 st.markdown("---")
-st.markdown("E-sports Tournament Management System And Tournament Performance & Player Analytics Platform • Built with Streamlit, MySQL & Plotly")
+st.markdown("⚡ E-sports Tournament Management & Player Analytics Platform • Streamlit, Plotly & MySQL Engine")

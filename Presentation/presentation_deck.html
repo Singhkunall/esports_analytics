@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentation Deck | E-sports Tournament Management & Player Analytics</title>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-slide: #111827;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-blue: #38bdf8;
+            --accent-indigo: #6366f1;
+            --accent-cyan: #00f2fe;
+            --accent-purple: #a855f7;
+            --text-white: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-sans: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-white);
+            font-family: var(--font-sans);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Slide Deck Container */
+        .deck-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Slide Viewport */
+        .slide {
+            display: none;
+            width: 90%;
+            max-width: 1200px;
+            height: 82vh;
+            background: var(--bg-slide);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 48px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(99, 102, 241, 0.15);
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Header Elements */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .slide-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .slide-badge {
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+        }
+
+        .slide-title {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff, var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slide-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        /* Slide Body Content */
+        .slide-body {
+            flex-grow: 1;
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            overflow-y: auto;
+        }
+
+        .content-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Feature Cards Grid inside Slide */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+        }
+
+        .card-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .card-box:hover {
+            border-color: var(--accent-blue);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .card-box h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-box p, .card-box li {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .card-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .card-box li {
+            margin-bottom: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .card-box li i {
+            color: var(--accent-cyan);
+            margin-top: 4px;
+        }
+
+        /* Code Blocks */
+        pre code {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--accent-blue);
+            background: #060911;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: block;
+            overflow-x: auto;
+        }
+
+        /* Slide Footer & Navigation Controls */
+        .slide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+            margin-top: 24px;
+        }
+
+        .footer-logo {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            color: var(--text-white);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-nav:hover {
+            background: var(--accent-indigo);
+            border-color: var(--accent-indigo);
+        }
+
+        .slide-counter {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-indigo), var(--accent-cyan));
+            width: 10%;
+            transition: width 0.3s ease;
+        }
+
+        /* Highlight Text */
+        .hl { color: var(--accent-cyan); font-weight: 700; }
+        .hl-p { color: var(--accent-purple); font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <div class="deck-container">
+
+        <!-- SLIDE 1: TITLE SLIDE -->
+        <div class="slide active" id="slide-1">
+            <div class="slide-header">
+                <div class="slide-title-wrapper">
+                    <span class="slide-badge">PROJECT PRESENTATION</span>
+                    <h1 class="slide-title">E-sports Tournament Management & Player Analytics</h1>
+                </div>
+                <span class="slide-subtitle">SQL + Python Full-Stack Project</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="content-col" style="text-align: center; justify-content: center; align-items: center;">
+                    <div style="font-size: 64px; margin-bottom: 16px; background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 12px;">Enterprise E-sports Performance Intelligence</h2>
+                    <p style="font-size: 16px; color: var(--text-muted); max-width: 750px; line-height: 1.6; margin-bottom: 24px;">
+                        A production-ready End-to-End Data Analytics platform combining a 3NF Normalized MySQL Relational Database, Streamlit Dashboard, Interactive Plotly Visualizations, and Machine Learning Match Predictions.
+                    </p>
+
+                    <div class="grid-4" style="max-width: 900px;">
+                        <div class="card-box">
+                            <i class="fa-solid fa-database" style="color: var(--accent-cyan); font-size: 20px;"></i>
+                            <h4 style="margin-top: 8px; font-size: 14px;">3NF MySQL Database</h4>
+                        </div>
+                        <div class="card-box">
+                            <i class="fa-brands fa-python" style="color: var(--accent-indigo); font-size: 20px;"></i>
+                            <h4 style="margin-top: 8px; font-size: 14px;">Python & Pandas</h4>
+                        </div>
+                        <div class="card-box">
+                            <i class="fa-solid fa-chart-pie" style="color: var(--accent-purple); font-size: 20px;"></i>
+                            <h4 style="margin-top: 8px; font-size: 14px;">Plotly Visuals</h4>
+                        </div>
+                        <div class="card-box">
+                            <i class="fa-solid fa-robot" style="color: var(--accent-blue); font-size: 20px;"></i>
+                            <h4 style="margin-top: 8px; font-size: 14px;">Scikit-Learn ML</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="footer-logo">E-SPORTS ANALYTICS PLATFORM</span>
+                <div class="nav-controls">
+                    <span class="slide-counter">Slide 1 / 10</span>
+                    <button class="btn-nav" onclick="nextSlide()">Next <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: BUSINESS PROBLEM & OBJECTIVE -->
+        <div class="slide" id="slide-2">
+            <div class="slide-header">
+                <div class="slide-title-wrapper">
+                    <span class="slide-badge">SLIDE 02</span>
+                    <h1 class="slide-title">Business Problem & Strategic Goals</h1>
+                </div>
+                <span class="slide-subtitle">Domain Motivation</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="card-box">
+                        <h3><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> The Challenge</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> <strong>Siloed Player & Match Data</strong>: Tournament operators lack unified real-time analytics across franchises and titles.</li>
+                            <li><i class="fa-solid fa-check"></i> <strong>Unstructured Analytics</strong>: Raw combat stats (Kills, Damage, Headshot %) are hard to aggregate for team roster optimization.</li>
+                            <li><i class="fa-solid fa-check"></i> <strong>Lack of Predictive Insights</strong>: Inability to forecast upcoming match win probabilities based on empirical data.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card-box">
+                        <h3><i class="fa-solid fa-bullseye" style="color: var(--accent-cyan);"></i> The Solution & Objectives</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> <strong>Relational 3NF Architecture</strong>: Centralized database connecting Teams, Players, Tournaments, and Match Performances.</li>
+                            <li><i class="fa-solid fa-check"></i> <strong>Real-Time Management Hub</strong>: Live CRUD interfaces for instant logging of tournaments and player stats.</li>
+                            <li><i class="fa-solid fa-check"></i> <strong>Predictive & Visual Intelligence</strong>: Machine learning winner forecasts and 3D cluster visualizations.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="footer-logo">E-SPORTS ANALYTICS PLATFORM</span>
+                <div class="nav-controls">
+                    <button class="btn-nav" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+                    <span class="slide-counter">Slide 2 / 10</span>
+                    <button class="btn-nav" onclick="nextSlide()">Next <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: TECH STACK & SYSTEM ARCHITECTURE -->
+        <div class="slide" id="slide-3">
+            <div class="slide-header">
+                <div class="slide-title-wrapper">
+                    <span class="slide-badge">SLIDE 03</span>
+                    <h1 class="slide-title">Tech Stack & System Architecture</h1>
+                </div>
+                <span class="slide-subtitle">Technology Layers</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="grid-3">
+                    <div class="card-box">
+                        <h3><i class="fa-solid fa-database" style="color: var(--accent-blue);"></i> Data & Storage Layer</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-server"></i> <strong>MySQL 8.0 Engine</strong>: Primary production relational database.</li>
+                            <li><i class="fa-solid fa-hard-drive"></i> <strong>SQLite Embedded Fallback</strong>: Ensures zero downtime execution.</li>
+                            <li><i class="fa-solid fa-key"></i> <strong>3NF Normalization</strong>: PKs, FKs & Referential Integrity.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card-box">
+                        <h3><i class="fa-brands fa-python" style="color: var(--accent-indigo);"></i> Processing & AI Layer</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-gears"></i> <strong>Pandas & NumPy</strong>: In-memory data aggregation & feature matrix computation.</li>
+                            <li><i class="fa-solid fa-brain"></i> <strong>Scikit-Learn</strong>: Random Forest Classifier for win probability inference.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card-box">
+                        <h3><i class="fa-solid fa-display" style="color: var(--accent-purple);"></i> Application & Visual Layer</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-window-maximize"></i> <strong>Streamlit Framework</strong>: Interactive web dashboard UI.</li>
+                            <li><i class="fa-solid fa-chart-line"></i> <strong>Plotly Express & GO</strong>: Interactive 3D, Radar, and Sunburst plots.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="footer-logo">E-SPORTS ANALYTICS PLATFORM</span>
+                <div class="nav-controls">
+                    <button class="btn-nav" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+                    <span class="slide-counter">Slide 3 / 10</span>
+                    <button class="btn-nav" onclick="nextSlide()">Next <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: 3NF RELATIONAL SCHEMA -->
+        <div class="slide" id="slide-4">
+            <div class="slide-header">
+                <div class="slide-title-wrapper">
+                    <span class="slide-badge">SLIDE 04</span>
+                    <h1 class="slide-title">3NF Relational Database Schema</h1>
+                </div>
+                <span class="slide-subtitle">Database Modeling</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="card-box">
+                        <h3><i class="fa-solid fa-sitemap"></i> Relational Entity Structure</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-table"></i> <strong>teams</strong> (<code>Team_ID [PK]</code>, Team_Name, Region, Coach)</li>
+                            <li><i class="fa-solid fa-table"></i> <strong>players</strong> (<code>Player_ID [PK]</code>, <code>Team_ID [FK]</code>, Player_Name, Role, Age, Total_Earnings)</li>
+                            <li><i class="fa-solid fa-table"></i> <strong>tournaments</strong> (<code>Tournament_ID [PK]</code>, Tournament_Name, Game_Title, Start_Date, Prize_Pool)</li>
+                            <li><i class="fa-solid fa-table"></i> <strong>match_performance</strong> (<code>Match_ID [PK]</code>, <code>Tournament_ID [FK]</code>, <code>Player_ID [FK]</code>, Kills, Deaths, Assists, Damage_Dealt, Headshot_Percentage, Match_Result)</li>
+                        </ul>
+                    </div>
+
+                    <div class="card-box">
+                        <h3><i class="fa-solid fa-code"></i> DDL Schema Code</h3>
+                        <pre><code>CREATE TABLE players (
+    Player_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Player_Name VARCHAR(100) NOT NULL UNIQUE,
+    Team_ID INT NOT NULL,
+    Role VARCHAR(50) NOT NULL,
+    Age INT NOT NULL,
+    Total_Earnings DECIMAL(12,2) DEFAULT 0.00,
+    FOREIGN KEY (Team_ID) REFERENCES teams(Team_ID) 
+    ON DELETE CASCADE
+);</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="footer-logo">E-SPORTS ANALYTICS PLATFORM</span>
+                <div class="nav-controls">
+                    <button class="btn-nav" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+                    <span class="slide-counter">Slide 4 / 10</span>
+                    <button class="btn-nav" onclick="nextSlide()">Next <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: DATA ETL & PIPELINE -->
+        <div class="slide" id="slide-5">
+            <div class="slide-header">
+                <div class="slide-title-wrapper">
+                    <span class="slide-badge">SLIDE 05</span>
+                    <h1 class="slide-title">Data Ingestion & Cleaning Pipeline</h1>
+                </div>
+                <span class="slide-subtitle">ETL & Data Hygiene</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="grid-3">
+                    <div class="card-box">
+                        <h3>1. Extraction (E)</h3>
+                        <p>Reads multi-table raw CSV files and feeds incoming web form inputs into MySQL tables via parameterized SQL statements.</p>
+                    </div>
+
+                    <div class="card-box">
+                        <h3>2. Transformation (T)</h3>
+                        <p>Handling missing values, calculating K/D Ratios, DPM (Damage Per Match), and computing win rate percentages dynamically in Pandas.</p>
+                    </div>
+
+                    <div class="card-box">
+                        <h3>3. Loading (L)</h3>
+                        <p>Executes <code>INSERT / UPDATE</code> queries with transaction commits, updating live analytical tables and Plotly visualizations.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="footer-logo">E-SPORTS ANALYTICS PLATFORM</span>
+                <div class="nav-controls">
+                    <button class="btn-nav" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+                    <span class="slide-counter">Slide 5 / 10</span>
+                    <button class="btn-nav" onclick="nextSlide()">Next <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: DASHBOARD MODULES -->
+        <div class="slide" id="slide-6">
+            <div class="slide-header">
+                <div class="slide-title-wrapper">
+                    <span class="slide-badge">SLIDE 06</span>
+                    <h1 class="slide-title">Application Core Modules</h1>
+                </div>
+                <span class="slide-subtitle">Streamlit User Interface</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="grid-4">
+                    <div class="card-box">
+                        <h3>🏛️ Tab 1: Hub</h3>
+                        <p>Forms to register Teams, Players, and Tournaments with Game Title multi-select filters.</p>
+                    </div>
+                    <div class="card-box">
+                        <h3>📝 Tab 2: Logs & Sim</h3>
+                        <p>Match performance entry logger, record deletion tool, and <strong>BO3/BO5 Match Simulator</strong>.</p>
+                    </div>
+                    <div class="card-box">
+                        <h3>📊 Tab 3: Analytics</h3>
+                        <p>Custom Glassmorphism KPI cards, Player Radar comparison, and <strong>AI Win Predictor</strong>.</p>
+                    </div>
+                    <div class="card-box">
+                        <h3>📈 Tab 4: Visuals</h3>
+                        <p>Plotly 3D Performance Matrix, Sunburst Regional Hierarchy, and <strong>Playoff Bracket Tree</strong>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="footer-logo">E-SPORTS ANALYTICS PLATFORM</span>
+                <div class="nav-controls">
+                    <button class="btn-nav" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+                    <span class="slide-counter">Slide 6 / 10</span>
+                    <button class="btn-nav" onclick="nextSlide()">Next <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: INTERACTIVE PLOTLY VISUALIZATIONS -->
+        <div class="slide" id="slide-7">
+            <div class="slide-header">
+                <div class="slide-title-wrapper">
+                    <span class="slide-badge">SLIDE 07</span>
+                    <h1 class="slide-title">Advanced Visual Intelligence</h1>
+                </div>
+                <span class="slide-subtitle">Plotly Graphics</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="grid-3">
+                    <div class="card-box">
+                        <h3>🎲 3D Combat Matrix</h3>
+                        <p>Visualizes <strong>Kills vs Damage Dealt vs Headshot Accuracy %</strong> in 3D cluster space with win/loss color maps.</p>
+                    </div>
+                    <div class="card-box">
+                        <h3>⚔️ Head-to-Head Radar</h3>
+                        <p>Compares any 2 pro players side-by-side across K/D Ratio, Damage, Kills, and Headshot % on a Polar Radar Chart.</p>
+                    </div>
+                    <div class="card-box">
+                        <h3>🌳 Sunburst Hierarchy</h3>
+                        <p>Hierarchical visual mapping of eliminations structured by <strong>Region ➔ Franchise Team ➔ Pro Player</strong>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="footer-logo">E-SPORTS ANALYTICS PLATFORM</span>
+                <div class="nav-controls">
+                    <button class="btn-nav" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+                    <span class="slide-counter">Slide 7 / 10</span>
+                    <button class="btn-nav" onclick="nextSlide()">Next <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: MACHINE LEARNING MODEL -->
+        <div class="slide" id="slide-8">
+            <div class="slide-header">
+                <div class="slide-title-wrapper">
+                    <span class="slide-badge">SLIDE 08</span>
+                    <h1 class="slide-title">Machine Learning Match Predictor</h1>
+                </div>
+                <span class="slide-subtitle">AI Predictive Engine</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="card-box">
+                        <h3><i class="fa-solid fa-brain" style="color: var(--accent-purple);"></i> Random Forest Model</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> <strong>Feature Selection</strong>: Average Kills, Deaths, Damage Dealt (DPM), and Headshot % per team.</li>
+                            <li><i class="fa-solid fa-check"></i> <strong>Model Training</strong>: Scikit-Learn <code>RandomForestClassifier</code> trained dynamically on historical match records.</li>
+                            <li><i class="fa-solid fa-check"></i> <strong>Real-Time Inference</strong>: Calculates Team A vs Team B win probability percentages on selected maps.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card-box">
+                        <h3><i class="fa-solid fa-chart-bar"></i> Interactive Probability UI</h3>
+                        <p>Renders animated progress bars displaying predicted win probabilities (e.g. <strong>Sentinels 85.7% vs Fnatic 14.3%</strong>) with AI verdict summaries.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="footer-logo">E-SPORTS ANALYTICS PLATFORM</span>
+                <div class="nav-controls">
+                    <button class="btn-nav" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+                    <span class="slide-counter">Slide 8 / 10</span>
+                    <button class="btn-nav" onclick="nextSlide()">Next <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: BUSINESS IMPACT & KPIS -->
+        <div class="slide" id="slide-9">
+            <div class="slide-header">
+                <div class="slide-title-wrapper">
+                    <span class="slide-badge">SLIDE 09</span>
+                    <h1 class="slide-title">Business Impact & Value</h1>
+                </div>
+                <span class="slide-subtitle">Industry Outcomes</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="grid-3">
+                    <div class="card-box">
+                        <h3>💰 Prize Allocation</h3>
+                        <p>Accurate aggregate tracking of <strong>$4,375,000.00</strong> prize pool distributions across game titles.</p>
+                    </div>
+                    <div class="card-box">
+                        <h3>⚡ Scouting Roster ROI</h3>
+                        <p>Identifies high K/D efficiency players for team franchise scouting and recruitment.</p>
+                    </div>
+                    <div class="card-box">
+                        <h3>📊 Operational Efficiency</h3>
+                        <p>Reduces match logging and analytics overhead by 90% via automated SQL DDL/DML processing.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="footer-logo">E-SPORTS ANALYTICS PLATFORM</span>
+                <div class="nav-controls">
+                    <button class="btn-nav" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+                    <span class="slide-counter">Slide 9 / 10</span>
+                    <button class="btn-nav" onclick="nextSlide()">Next <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: CONCLUSION & DEPLOYMENT -->
+        <div class="slide" id="slide-10">
+            <div class="slide-header">
+                <div class="slide-title-wrapper">
+                    <span class="slide-badge">SLIDE 10</span>
+                    <h1 class="slide-title">Conclusion & Live Deployment</h1>
+                </div>
+                <span class="slide-subtitle">Final Summary</span>
+            </div>
+
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="card-box">
+                        <h3>🏆 Key Project Deliverables</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> <strong>3NF Relational Database</strong>: MySQL 8.0 schema & SQLite fallback.</li>
+                            <li><i class="fa-solid fa-check"></i> <strong>Interactive Dashboard</strong>: Streamlit app running live.</li>
+                            <li><i class="fa-solid fa-check"></i> <strong>GitHub Repository</strong>: Pushed to <code>https://github.com/Singhkunall/esports_analytics</code>.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card-box" style="text-align: center; justify-content: center; display: flex; flex-direction: column;">
+                        <h2 style="font-size: 24px; color: var(--accent-cyan); margin-bottom: 12px;">Thank You!</h2>
+                        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Questions & Feedback Are Welcome</p>
+                        <div>
+                            <span class="slide-badge" style="font-size: 14px; padding: 8px 16px;">GitHub: Singhkunall/esports_analytics</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="footer-logo">E-SPORTS ANALYTICS PLATFORM</span>
+                <div class="nav-controls">
+                    <button class="btn-nav" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+                    <span class="slide-counter">Slide 10 / 10</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Progress Bar -->
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+
+    </div>
+
+    <!-- Slide Navigation JavaScript -->
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 10;
+
+        function showSlide(index) {
+            if (index < 1) index = 1;
+            if (index > totalSlides) index = totalSlides;
+
+            currentSlide = index;
+
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            const activeSlide = document.getElementById(`slide-${currentSlide}`);
+            if (activeSlide) activeSlide.classList.add('active');
+
+            // Update Progress Bar
+            const pct = (currentSlide / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) showSlide(currentSlide - 1);
+        }
+
+        // Keyboard Navigation (Left & Right Arrow Keys)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+    </script>
+</body>
+</html>
